@@ -68,9 +68,7 @@ if __name__ == '__main__':
         logging.getLogger().setLevel(logging.DEBUG)
 
     file_in = Path(args['FILE'])
-    file_out = Path(
-        '/dev/stdout' if args['--out'] == 'stdout' else args['--out']
-    )
+    file_out = None if args['--out'] == 'stdout' else Path(args['--out'])
 
     if args['--disk-image'] and not args['--skip-sampling']:
         # load interesting fragments as raw data

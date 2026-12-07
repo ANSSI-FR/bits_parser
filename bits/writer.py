@@ -4,6 +4,7 @@
 # you may not use this file except in compliance with the License.
 """CSV writer."""
 import csv
+import sys
 
 
 DEFAULT_VALUES = (
@@ -50,12 +51,21 @@ def flattener(job):
 
 
 def write_csv(filename, records):
-    """Write records to a CSV file."""
+    """Write records to a CSV file, or stdout when filename is None."""
 
-    with filename.open('w') as csvfile:
-        writer = csv.DictWriter(csvfile,
-                                fieldnames=[k for k, _ in DEFAULT_VALUES])
-        writer.writeheader()
-        for r in records:
-            for sub_r in flattener(r):
-                writer.writerow(sub_r)
+    if filename is None:
+        # Let stdout translate newlines on Windows, without doubling CRs.
+        _write_csv(sys.stdout, records, lineterminator='\n')
+    else:
+        with filename.open('w', newline='') as csvfile:
+            _write_csv(csvfile, records)
+
+
+def _write_csv(csvfile, records, **kwargs):
+    writer = csv.DictWriter(csvfile,
+                            fieldnames=[k for k, _ in DEFAULT_VALUES],
+                            **kwargs)
+    writer.writeheader()
+    for r in records:
+        for sub_r in flattener(r):
+            writer.writerow(sub_r)
